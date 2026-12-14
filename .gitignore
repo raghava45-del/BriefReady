@@ -1,9 +1,9 @@
-.venv/
-venv/
 __pycache__/
-*.pyc
-.env
-.env.*
-!.env.example
-*.db
+.venv/
 .pytest_cache/
+*.db
+node_modules/
+.env
+
+frontend/node_modules/
+frontend/dist/
