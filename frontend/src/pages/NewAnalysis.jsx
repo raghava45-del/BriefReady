@@ -62,10 +62,10 @@ export default function NewAnalysis() {
         </div>
         <label className="flex gap-3 rounded-lg bg-slate-50 p-3 text-sm">
           <input type="checkbox" className="mt-0.5 size-4 accent-teal-600" checked={form.consent} onChange={(e) => set({ consent: e.target.checked })} />
-          <span>I consent to BriefReady processing and storing this message in its local database until I delete the project. It is analysed by local rules and not sent to any AI service. I have removed passwords, payment details and other secrets.</span>
+          <span>I consent to BriefReady processing and storing this message in its database until I delete the project. It is analysed by local rules and not sent to any AI service. I have removed passwords, payment details and other secrets.</span>
         </label>
         <ErrorBox message={error} />
-        <button className="btn-primary w-full !py-3" disabled={!ready}><ScanSearch className="size-4" />{busy ? 'Analysing…' : 'Analyse'}</button>
+        <button className="btn-primary w-full py-3!" disabled={!ready}><ScanSearch className="size-4" />{busy ? 'Analysing…' : 'Analyse'}</button>
       </div>
     </form>
   )

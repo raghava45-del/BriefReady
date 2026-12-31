@@ -1,7 +1,8 @@
+import os
 import re
 import time
-import os
 from collections import defaultdict, deque
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -31,7 +32,7 @@ origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    allow_credentials=origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -69,9 +70,15 @@ def row(obj) -> dict:
     return {c.name: getattr(obj, c.name) for c in obj.__table__.columns}
 
 
+def iso_utc(dt: datetime) -> str:
+    if dt.tzinfo is None:
+        return dt.isoformat() + "Z"
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def serialize(p: m.Project) -> dict:
     return {
-        "id": p.id, "title": p.title, "engine": p.engine, "created_at": p.created_at.isoformat() + "Z",
+        "id": p.id, "title": p.title, "engine": p.engine, "created_at": iso_utc(p.created_at),
         "source": p.message.source, "message": p.message.raw_text,
         "segments": [row(s) for s in p.message.segments],
         "requirements": [row(r) for r in p.requirements],
@@ -110,7 +117,7 @@ def create_analysis(body: AnalyzeIn, db: Session = Depends(get_db)):
 def list_projects(db: Session = Depends(get_db)):
     projects = db.scalars(select(m.Project).order_by(m.Project.created_at.desc())).all()
     items = [{
-        "id": p.id, "title": p.title, "source": p.message.source, "created_at": p.created_at.isoformat() + "Z",
+        "id": p.id, "title": p.title, "source": p.message.source, "created_at": iso_utc(p.created_at),
         "confirmed": sum(r.kind == "CONFIRMED" for r in p.requirements),
         "open_risks": sum(not r.resolved for r in p.risks),
         "high_risks": sum(not r.resolved and r.severity == "High" for r in p.risks),
@@ -172,7 +179,7 @@ def remove_assumption(item_id: int, p: m.Project = Depends(get_project), db: Ses
 
 
 def brief_out(p: m.Project) -> dict:
-    return {**p.brief.content, "updated_at": p.brief.updated_at.isoformat() + "Z"}
+    return {**p.brief.content, "updated_at": iso_utc(p.brief.updated_at)}
 
 
 @app.get("/api/projects/{project_id}/brief")

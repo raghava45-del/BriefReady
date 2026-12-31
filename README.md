@@ -1,45 +1,12 @@
-# BriefReady
+<center><h1>BriefReady</h1></center>
 
 Turns vague client messages into evidence-backed project briefs. Made by Team Khaos Governs Reality for CodePulse Hackathon.
 
-## Run (Python 3.13+)
+## How it works
 
-The frontend is already built, so only Python is needed.
-
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\Activate  # Windows (macOS/Linux: source .venv/Scripts/Activate)
-pip install -r requirements.txt
-uvicorn app.main:app
-```
-
-Open http://127.0.0.1:8000 (API docs at /docs).
-
-## Deploy on Vercel
-
-The root `vercel.json` configures separate `backend` (FastAPI) and `frontend` (Vite) services. The frontend is public at `/`; `/api/*` is routed to the backend. The frontend calls the API on the same origin, so there are no inter-service bindings.
-
-The backend currently uses a local SQLite database. Vercel function filesystems are not durable, so use a persistent external database before deploying this as a production app.
-
-## Develop (Node 20.19+ or 22.12+)
-
-Run the backend with `uvicorn app.main:app --reload`, then:
-
-```bash
-cd frontend
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # refresh frontend/dist after changes
-```
-
-## Test
-
-```bash
-cd backend
-pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest
-```
+1. Paste the message (chat, email or call note) and give consent.
+2. See what is really there, Confirmed, unclear and missing points, each confirmed one backed by the client’s words.
+3. Ask, edit or export. Send prioritised questions, edit the brief and download a PDF.
 
 ## How the analysis works
 
@@ -64,3 +31,60 @@ Local rules only (no AI, no network): segment → extract → validate evidence 
 - Rate limit (20 analyses a minute) is per process and in memory.
 
 Fonts: DejaVu Sans (free licence), bundled for PDF export.
+
+## Develop/Run Locally
+
+Ensure that Node.js 24+ and Python 3.12+ are installed on your computer The database logic will use SQLite for local development. The [current deployment](https://brief-ready-lake-phi.vercel.app/) uses Postgres.
+
+### 1. Clone This Repo
+
+```bash
+git clone https://github.com/raghava45-del/BriefReady
+```
+
+### 2. Set Up Python backend
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate  # Windows (macOS/Linux: source .venv/Scripts/Activate)
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs for API documentation.
+
+### 3. Set Up Frontend
+
+After running the backend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173 to see the Landing page.
+
+## Test
+
+Make sure that the dev dependencies are installed too before running tests..
+
+```bash
+cd backend
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest
+```
+
+## Deploy on Vercel
+
+Deploy `backend` and `frontend` as two Vercel projects:
+
+1. **Backend** (Root Directory: `backend`)
+   - Entrypoint: `backend/index.py` (auto-detected by Vercel's FastAPI runtime; no `vercel.json` needed)
+   - Environment variables:
+     - `DATABASE_URL` (or `POSTGRES_URL`): PostgreSQL connection string (e.g., Neon, Supabase, or Vercel Postgres). Without it, the app falls back to local SQLite for development/tests.
+     - `ALLOWED_ORIGINS`: Comma-separated list of allowed frontend origins (e.g., `https://your-frontend.vercel.app`).
+2. **Frontend** (Root Directory: `frontend`)
+   - Framework preset: Vite (SPA routing via `frontend/vercel.json`)
+   - Environment variables:
+     - `VITE_API_BASE_URL`: Your deployed backend origin without a trailing `/api` (e.g., `https://your-backend.vercel.app`).

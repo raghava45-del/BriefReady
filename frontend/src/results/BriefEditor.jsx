@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Download, Plus, Printer, Save, ShieldAlert, ShieldCheck, X } from 'lucide-react'
-import { api } from '../api.js'
+import { api, API_BASE_URL } from '../api.js'
 import { ErrorBox } from '../ui.jsx'
 
 const lists = [
@@ -40,12 +40,12 @@ export default function BriefEditor({ id, brief, setBrief, dirty, setDirty }) {
   }
   const exportPdf = async () => {
     if (dirty && !(await save())) return
-    window.location.assign(`/api/projects/${id}/export`)
+    window.location.assign(`${API_BASE_URL}/api/projects/${id}/export`)
   }
   const printView = async () => {
     const tab = window.open('', '_blank') // open during the click so it is not blocked
     if (dirty && !(await save())) return tab?.close()
-    if (tab) tab.location = `/api/projects/${id}/export?format=html`
+    if (tab) tab.location = `${API_BASE_URL}/api/projects/${id}/export?format=html`
   }
 
   return (

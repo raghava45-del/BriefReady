@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, ForeignKey, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -28,7 +28,7 @@ class Project(Base):
     id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
     title: Mapped[str]
     engine: Mapped[str]
-    created_at: Mapped[datetime] = mapped_column(default=now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     message = relationship("Message", uselist=False, cascade="all, delete-orphan", passive_deletes=True)
     requirements = children("Requirement")
     risks = children("Risk")
@@ -100,4 +100,4 @@ class Brief(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[str] = fk("projects.id")
     content: Mapped[dict] = mapped_column(JSON)
-    updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)

@@ -159,3 +159,25 @@ def test_project_lifecycle():
 def test_rate_limit():
     codes = [post().status_code for _ in range(21)]
     assert codes[-1] == 429
+
+
+def test_database_url_normalization(monkeypatch):
+    from app.database import get_database_url
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    assert get_database_url().startswith("sqlite:///")
+
+    monkeypatch.setenv("POSTGRES_URL", "postgres://user:pass@host:5432/db?sslmode=require")
+    assert get_database_url() == "postgresql+psycopg://user:pass@host:5432/db?sslmode=require"
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pass@host:5432/db")
+    assert get_database_url() == "postgresql+psycopg://user:pass@host:5432/db"
+
+
+def test_iso_utc():
+    from datetime import datetime, timezone
+    from app.main import iso_utc
+
+    assert iso_utc(datetime(2026, 1, 1, 12, 0, 0)) == "2026-01-01T12:00:00Z"
+    assert iso_utc(datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)) == "2026-01-01T12:00:00Z"

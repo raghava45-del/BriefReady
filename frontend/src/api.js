@@ -1,9 +1,9 @@
-const API_BASE_URL = (import.meta.env.API_BASE_URL ?? "").replace(/\/+$/, "")
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "")
 
 async function request(path, method = 'GET', body) {
   let res, url = `${API_BASE_URL}/api${path}`
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(url, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
